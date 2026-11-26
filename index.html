@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CopyPaste P2P Ultra - Next-Gen Universal Device Share</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>CopyPaste Ultra - Instant Device Bridge</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220%22><text y=%2226%22 font-size=%2226%22>📋</text></svg>">
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#2563eb">
+  <meta name="theme-color" content="#182234">
   <meta name="description" content="Ultra-fast zero-knowledge P2P clipboard, folder transfers, acoustic sound pairing, voice memos, and code runner across all devices.">
   <link rel="stylesheet" href="style.css">
   
@@ -16,325 +16,287 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
-  <div class="app-container">
+  <div class="app-wrapper">
     <!-- Header -->
-    <header class="header">
-      <div class="logo-area">
-        <span class="logo-icon">📋</span>
-        <div>
-          <div class="title-with-badge">
-            <h1>CopyPaste Ultra</h1>
-            <span class="tag-enterprise">ZERO-KNOWLEDGE P2P</span>
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-icon">📋</span>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1>CopyPaste</h1>
+            <span class="badge-tag">ULTRA P2P</span>
           </div>
-          <p class="subtitle">Universal Device Bridge • Acoustic, Folder, Voice & E2EE</p>
+          <p class="brand-subtitle">Encrypted Device-to-Device Sharing</p>
         </div>
       </div>
-      <div class="header-actions">
-        <div id="e2eeBadge" class="badge badge-e2ee" title="AES-256-GCM End-To-End Encrypted + SHA-256 Verified">
-          <span class="lock-icon">🔒</span>
-          <span>AES-256 & SHA-256</span>
+      
+      <div class="header-badges">
+        <div id="connectionStatusBadge" class="status-pill status-disconnected">
+          <span class="status-indicator"></span>
+          <span id="statusText">Ready</span>
         </div>
-        <div id="connectionStatusBadge" class="badge status-disconnected">
-          <span class="status-dot"></span>
-          <span id="statusText">Disconnected</span>
-        </div>
-        <button id="installPwaBtn" class="btn btn-sm btn-ghost hidden" title="Install as Desktop/Mobile App">📥 Install</button>
+        <button id="installPwaBtn" class="btn-icon hidden" title="Install App">📥</button>
       </div>
     </header>
 
-    <!-- Trusted Devices Quick-Bar (Shown if user saved devices) -->
+    <!-- Trusted Devices Quick-Bar -->
     <div id="trustedDevicesBar" class="trusted-bar hidden">
-      <span class="trusted-title">⚡ Saved Devices:</span>
-      <div id="trustedDevicesList" class="trusted-list"></div>
+      <span class="trusted-label">⚡ Saved Devices:</span>
+      <div id="trustedDevicesList" class="trusted-chips"></div>
     </div>
 
-    <!-- Connect / Pair Screen -->
-    <section id="connectSection" class="card">
-      <div class="card-header-flex">
-        <div>
-          <h2>Connect Your Devices</h2>
-          <p class="description">
-            Pair two or more devices using Sound, QR, or Code. 100% Free, no accounts.
-          </p>
+    <!-- MAIN VIEW 1: Connect & Pair Screen -->
+    <main id="connectSection" class="view-panel">
+      <div class="section-intro">
+        <h2>Connect Your Devices</h2>
+        <p>Open this page on your other phone or computer to pair them automatically.</p>
+      </div>
+
+      <!-- Pairing Mode Switcher -->
+      <div class="pair-mode-selector">
+        <button id="modePinBtn" class="mode-btn active" data-target="panelPin">🔢 PIN Code</button>
+        <button id="modeQrBtn" class="mode-btn" data-target="panelQr">📷 QR Code</button>
+        <button id="modeSoundBtn" class="mode-btn" data-target="panelSound">🔊 Sound Chirp</button>
+      </div>
+
+      <!-- PANEL A: PIN Code (Default & Cleanest) -->
+      <div id="panelPin" class="pairing-subpanel active">
+        <div class="code-box">
+          <span class="code-label">Your Device Code:</span>
+          <div class="code-number" id="myCodeDisplay">------</div>
+          <p class="code-hint">Enter this 6-digit number on your other device</p>
         </div>
-        <div class="security-chip">
-          🛡️ Zero Server Storage • Ephemeral WebCrypto
+
+        <div class="input-divider"><span>OR ENTER OTHER CODE</span></div>
+
+        <div class="connect-action-box">
+          <div class="pin-input-group">
+            <input type="text" id="remoteCodeInput" placeholder="Enter 6-digit code" maxlength="6" inputmode="numeric" pattern="[0-9]*">
+            <button id="connectCodeBtn" class="btn-action">Connect</button>
+          </div>
+          <label class="checkbox-remember">
+            <input type="checkbox" id="trustDeviceCheckbox" checked>
+            <span>Remember device for auto-reconnect</span>
+          </label>
         </div>
       </div>
 
-      <!-- Pairing Options Grid (Acoustic Sound + QR + Code) -->
-      <div class="pairing-grid-3">
-        <!-- Option 1: Ultrasonic / Acoustic Sound Handshake -->
-        <div class="pair-card highlight-card">
-          <span class="step-num">Feature 1</span>
-          <h3>Acoustic Proximity</h3>
-          <p class="small-text">Pair devices instantly via sound chirp</p>
-          <div class="acoustic-box">
-            <button id="emitSoundBtn" class="btn btn-primary btn-pulse">
-              <span class="sound-icon">🔊</span> Emit Sound Chirp
-            </button>
-            <button id="listenSoundBtn" class="btn btn-secondary">
-              <span class="sound-icon">🎙️</span> Listen & Auto-Pair
-            </button>
-          </div>
-          <p class="hint-text">Hold devices near each other for instant hands-free pairing.</p>
-        </div>
-
-        <!-- Option 2: QR Code & Direct Share Link -->
-        <div class="pair-card">
-          <span class="step-num">Feature 2</span>
-          <h3>Scan QR Code</h3>
-          <p class="small-text">Includes zero-knowledge decryption hash</p>
-          <div id="qrcodeWrapper" class="qrcode-wrapper">
+      <!-- PANEL B: QR Code -->
+      <div id="panelQr" class="pairing-subpanel">
+        <div class="qr-container">
+          <div id="qrcodeWrapper" class="qr-frame">
             <div id="qrcode"></div>
           </div>
-          <div class="link-box">
+          <p class="qr-hint">Scan with your phone's camera</p>
+          <div class="share-link-group">
             <input type="text" id="shareUrlInput" readonly placeholder="Generating secure link...">
-            <button id="copyLinkBtn" class="btn btn-secondary">Copy</button>
-          </div>
-        </div>
-
-        <!-- Option 3: 6-Digit Pair Code & Room Joining -->
-        <div class="pair-card">
-          <span class="step-num">Feature 3</span>
-          <h3>Pair With PIN</h3>
-          <p class="small-text">Your Device Room Code:</p>
-          <div class="code-display" id="myCodeDisplay">------</div>
-
-          <div class="manual-connect-box">
-            <div class="input-with-button">
-              <input type="text" id="remoteCodeInput" placeholder="6-Digit PIN" maxlength="6" inputmode="numeric">
-              <button id="connectCodeBtn" class="btn btn-primary">Connect</button>
-            </div>
-            <div class="trust-toggle-box">
-              <label class="switch-label-sm">
-                <input type="checkbox" id="trustDeviceCheckbox" checked>
-                <span>Remember this pair (Auto-connect)</span>
-              </label>
-            </div>
+            <button id="copyLinkBtn" class="btn-sub">Copy Link</button>
           </div>
         </div>
       </div>
-    </section>
 
-    <!-- Active Session View -->
-    <section id="transferSection" class="card hidden">
+      <!-- PANEL C: Sound Chirp -->
+      <div id="panelSound" class="pairing-subpanel">
+        <div class="sound-pairing-box">
+          <div class="sound-hero-icon">🔊</div>
+          <h3>Acoustic Proximity Handshake</h3>
+          <p>Pair hands-free by playing a short sound frequency between devices placed near each other.</p>
+          <div class="sound-button-stack">
+            <button id="emitSoundBtn" class="btn-action">🔊 Play Pairing Chirp</button>
+            <button id="listenSoundBtn" class="btn-sub">🎙️ Listen & Auto-Pair</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="security-banner">
+        <span>🛡️ 100% Free & Open-Source • Zero Server Storage • WebCrypto AES-256</span>
+      </div>
+    </main>
+
+    <!-- MAIN VIEW 2: Active Transfer Session (Shown when paired) -->
+    <main id="transferSection" class="view-panel hidden">
       <!-- Session Bar -->
-      <div class="session-banner">
-        <div class="mesh-info">
-          <span class="green-indicator">●</span> 
-          <span>Connected Devices (<strong id="peerCountDisplay">1</strong>):</span>
-          <div id="peerPillsList" class="peer-pills"></div>
+      <div class="session-topbar">
+        <div class="session-status">
+          <span class="connected-dot"></span>
+          <span>Connected: <strong id="peerCountDisplay">1</strong> Device(s)</span>
         </div>
-        <div class="banner-buttons">
-          <button id="saveAsTrustedBtn" class="btn btn-sm btn-ghost" title="Save this connection to auto-reconnect">⭐ Save Device</button>
-          <button id="addDeviceBtn" class="btn btn-sm btn-secondary" title="Show QR / Code to add another device">+ Add Device</button>
-          <button id="disconnectBtn" class="btn btn-sm btn-danger">Leave</button>
+        <div class="session-actions">
+          <button id="saveAsTrustedBtn" class="btn-tiny" title="Save this device">⭐ Save</button>
+          <button id="addDeviceBtn" class="btn-tiny">+ Add</button>
+          <button id="disconnectBtn" class="btn-tiny btn-danger-tiny">Leave</button>
         </div>
       </div>
 
-      <!-- Add Device Modal Dropdown -->
-      <div id="quickPairModal" class="quick-pair-box hidden">
-        <div class="quick-pair-header">
-          <strong>Invite Another Device to this Session:</strong>
+      <div id="peerPillsList" class="peer-pills-row"></div>
+
+      <!-- Quick Add Modal -->
+      <div id="quickPairModal" class="quick-modal hidden">
+        <div class="modal-header">
+          <span>Add Another Device:</span>
           <button id="closeQuickPairBtn" class="btn-close">✕</button>
         </div>
-        <p class="small-text">Scan with 3rd or 4th device to join the mesh:</p>
-        <div id="modalQrcode" class="qrcode-wrapper mini"></div>
-        <div class="link-box">
+        <div id="modalQrcode" class="modal-qr"></div>
+        <div class="share-link-group">
           <input type="text" id="modalShareUrlInput" readonly>
-          <button id="copyModalLinkBtn" class="btn btn-sm btn-secondary">Copy</button>
+          <button id="copyModalLinkBtn" class="btn-sub">Copy</button>
         </div>
       </div>
 
-      <!-- Navigation Tabs -->
-      <div class="tabs">
-        <button id="tabClipboardBtn" class="tab-btn active">📝 Smart Clipboard</button>
-        <button id="tabFilesBtn" class="tab-btn">📁 Folders & Files</button>
-        <button id="tabVoiceBtn" class="tab-btn">🎙️ Voice Notes</button>
-        <button id="tabSnapBtn" class="tab-btn">📸 Instant Snap</button>
-        <button id="tabSandboxBtn" class="tab-btn">⚡ Code Runner</button>
-        <button id="tabHistoryBtn" class="tab-btn">🕒 Vault</button>
-      </div>
+      <!-- Feature Tabs -->
+      <nav class="feature-nav">
+        <button id="tabClipboardBtn" class="nav-tab active">📝 Clipboard</button>
+        <button id="tabFilesBtn" class="nav-tab">📁 Files & Folders</button>
+        <button id="tabVoiceBtn" class="nav-tab">🎙️ Voice Note</button>
+        <button id="tabSnapBtn" class="nav-tab">📸 Snapshot</button>
+        <button id="tabSandboxBtn" class="nav-tab">⚡ Sandbox</button>
+        <button id="tabHistoryBtn" class="nav-tab">🕒 History</button>
+      </nav>
 
       <!-- TAB 1: Smart Clipboard -->
-      <div id="clipboardTabContent" class="tab-content active">
-        <div class="action-header">
-          <div>
-            <label for="clipboardTextarea"><strong>Synchronized Clipboard</strong></label>
-            <span class="subtext">Auto-detects code, links, JSON & formatted text</span>
-          </div>
-          <div class="ephemeral-toggle-wrapper">
-            <label class="switch-label">
-              <input type="checkbox" id="burnAfterCopyCheckbox">
-              <span class="slider-text">🔥 Burn After Copying (30s)</span>
-            </label>
-          </div>
+      <section id="clipboardTabContent" class="tab-pane active">
+        <div class="pane-header">
+          <label for="clipboardTextarea">Real-time Shared Clipboard</label>
+          <label class="checkbox-burn">
+            <input type="checkbox" id="burnAfterCopyCheckbox">
+            <span>🔥 Burn in 30s</span>
+          </label>
         </div>
 
-        <textarea id="clipboardTextarea" placeholder="Type or paste text, links, code, or passwords. Syncs instantly across all paired devices."></textarea>
+        <textarea id="clipboardTextarea" placeholder="Type or paste text, links, code, or passwords. Everything syncs instantly to your other device..."></textarea>
 
-        <!-- Smart Content Detect Preview -->
-        <div id="contentPreviewBox" class="preview-box hidden">
-          <div class="preview-header">
-            <span id="detectedTypeBadge" class="badge badge-info">Plain Text</span>
-            <span id="previewMeta" class="preview-meta"></span>
+        <!-- Preview for links/JSON -->
+        <div id="contentPreviewBox" class="preview-card hidden">
+          <div class="preview-top">
+            <span id="detectedTypeBadge" class="badge-mini">Text</span>
+            <span id="previewMeta" class="preview-info"></span>
           </div>
-          <div id="previewContent" class="preview-content"></div>
+          <div id="previewContent" class="preview-body"></div>
         </div>
 
-        <div class="button-row">
-          <button id="pasteClipboardBtn" class="btn btn-secondary">📋 Paste Clipboard</button>
-          <button id="copyReceivedBtn" class="btn btn-primary">📄 Copy to Clipboard</button>
-          <button id="sendToSandboxBtn" class="btn btn-ghost" title="Run in Code Sandbox">⚡ Run in Sandbox</button>
-          <button id="formatJsonBtn" class="btn btn-ghost" title="Format JSON">✨ Prettify JSON</button>
-          <button id="clearTextBtn" class="btn btn-ghost">Clear</button>
+        <div class="action-grid">
+          <button id="pasteClipboardBtn" class="btn-sub">📋 Paste from System</button>
+          <button id="copyReceivedBtn" class="btn-action">📄 Copy to Clipboard</button>
+          <button id="formatJsonBtn" class="btn-sub">✨ Prettify JSON</button>
+          <button id="sendToSandboxBtn" class="btn-sub">⚡ Run Code</button>
+          <button id="clearTextBtn" class="btn-ghost">Clear</button>
         </div>
-      </div>
+      </section>
 
-      <!-- TAB 2: Folders & Files -->
-      <div id="filesTabContent" class="tab-content">
-        <div class="action-header">
-          <div>
-            <label><strong>Direct Binary Stream & Folder Drop</strong></label>
-            <span class="subtext">Drop full folders or files of any size • SHA-256 Verified</span>
+      <!-- TAB 2: Files & Folders -->
+      <section id="filesTabContent" class="tab-pane">
+        <div class="pane-header">
+          <label>Direct P2P File & Folder Streaming</label>
+          <button id="folderPickerBtn" class="btn-tiny">📁 Pick Folder</button>
+        </div>
+
+        <div id="dropZone" class="upload-dropzone">
+          <div class="upload-icon">☁️</div>
+          <p class="upload-prompt">Tap to browse or drop files/folders here</p>
+          <span class="upload-subtext">Direct streaming • SHA-256 byte verified • No file size limit</span>
+          <input type="file" id="fileInput" class="hidden-input" multiple>
+          <input type="file" id="folderInput" class="hidden-input" webkitdirectory directory multiple>
+        </div>
+
+        <!-- Progress Bar -->
+        <div id="progressContainer" class="progress-box hidden">
+          <div class="progress-labels">
+            <span id="transferFileName" class="progress-filename">File</span>
+            <span id="transferSpeed" class="progress-speed">0 KB/s</span>
+            <span id="transferPercent" class="progress-percent">0%</span>
           </div>
-          <button id="folderPickerBtn" class="btn btn-sm btn-secondary">📁 Pick Folder</button>
-        </div>
-
-        <!-- Drag & Drop Zone (Supports Folders & Files) -->
-        <div id="dropZone" class="drop-zone">
-          <div class="drop-zone-icon">☁️</div>
-          <p>Drag & drop <strong>files or full folders</strong> here, or <span class="browse-link">browse</span></p>
-          <span class="drop-hint">Preserves folder directory structures • Unlimited size • End-to-end checksum verification</span>
-          <input type="file" id="fileInput" class="file-input-hidden" multiple>
-          <input type="file" id="folderInput" class="file-input-hidden" webkitdirectory directory multiple>
-        </div>
-
-        <!-- Transfer Progress with Speed & SHA-256 status -->
-        <div id="progressContainer" class="progress-container hidden">
-          <div class="progress-info">
-            <span id="transferFileName">File name</span>
-            <span id="transferSpeed" class="text-muted">Streaming...</span>
-            <span id="transferPercent">0%</span>
+          <div class="progress-track">
+            <div id="progressBar" class="progress-bar"></div>
           </div>
-          <div class="progress-bar-bg">
-            <div id="progressBar" class="progress-bar-fill"></div>
-          </div>
-          <div id="transferHashStatus" class="hash-status-text">Calculating SHA-256 Checksum...</div>
+          <div id="transferHashStatus" class="progress-hash">Calculating SHA-256...</div>
         </div>
 
-        <!-- Transferred Files List -->
-        <div class="transfers-list-container">
-          <h4>Transferred & Received Files</h4>
-          <ul id="filesList" class="files-list">
-            <li class="empty-state">No files transferred yet in this session.</li>
+        <div class="transfers-container">
+          <h3>Transferred Files</h3>
+          <ul id="filesList" class="items-list">
+            <li class="empty-state">No files transferred yet.</li>
           </ul>
         </div>
-      </div>
+      </section>
 
-      <!-- TAB 3: Voice Notes & Intercom -->
-      <div id="voiceTabContent" class="tab-content">
-        <div class="action-header">
-          <div>
-            <label><strong>Encrypted Push-to-Talk Voice Notes</strong></label>
-            <span class="subtext">Send quick audio memos without typing</span>
-          </div>
-        </div>
-
-        <div class="voice-container">
-          <div class="voice-record-card">
-            <div id="micIndicator" class="mic-indicator">🎙️</div>
-            <h4 id="voiceRecordStatus">Ready to record</h4>
-            <div class="voice-btn-row">
-              <button id="recordVoiceBtn" class="btn btn-primary">Hold to Talk / Tap to Record</button>
-              <button id="cancelVoiceBtn" class="btn btn-ghost hidden">Cancel</button>
+      <!-- TAB 3: Voice Notes -->
+      <section id="voiceTabContent" class="tab-pane">
+        <div class="voice-layout">
+          <div class="voice-recorder-card">
+            <div id="micIndicator" class="mic-circle">🎙️</div>
+            <h4 id="voiceRecordStatus">Push-to-Talk Memo</h4>
+            <div class="voice-btn-group">
+              <button id="recordVoiceBtn" class="btn-action">Tap to Record Voice Note</button>
+              <button id="cancelVoiceBtn" class="btn-ghost hidden">Cancel</button>
             </div>
           </div>
 
-          <div class="voice-feed">
-            <h4>Voice Memos:</h4>
-            <div id="voiceNotesList" class="voice-notes-list">
-              <div class="empty-state">No voice notes in this session yet.</div>
+          <div class="voice-feed-container">
+            <h3>Voice Memos:</h3>
+            <div id="voiceNotesList" class="voice-list">
+              <div class="empty-state">No voice notes in this session.</div>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- TAB 4: Instant Snap & Screen Snip -->
-      <div id="snapTabContent" class="tab-content">
-        <div class="action-header">
-          <div>
-            <label><strong>Instant Snapshot & Screen Snip</strong></label>
-            <span class="subtext">Capture hardware displays and cameras directly to peers</span>
+      <!-- TAB 4: Snapshot & Screen -->
+      <section id="snapTabContent" class="tab-pane">
+        <div class="snap-cards-grid">
+          <div class="action-card">
+            <div class="action-card-icon">🖥️</div>
+            <h4>Screen Snip</h4>
+            <p>Capture desktop, app window or tab and blast directly to your phone.</p>
+            <button id="captureScreenBtn" class="btn-action">Capture Screen</button>
           </div>
-        </div>
-
-        <div class="snap-grid">
-          <div class="snap-card">
-            <div class="snap-icon">🖥️</div>
-            <h4>Screen / Window Snip</h4>
-            <p>Capture desktop, app window, or browser tab and stream directly to connected phones/laptops.</p>
-            <button id="captureScreenBtn" class="btn btn-primary">Capture & Send Screen</button>
-          </div>
-          <div class="snap-card">
-            <div class="snap-icon">📷</div>
+          <div class="action-card">
+            <div class="action-card-icon">📷</div>
             <h4>Camera Snapshot</h4>
-            <p>Take an instant photo of a document, whiteboard, or physical object from your camera.</p>
-            <button id="captureCameraBtn" class="btn btn-secondary">Take Photo & Send</button>
-            <input type="file" id="cameraInput" accept="image/*" capture="environment" class="file-input-hidden">
+            <p>Snap document or whiteboard photo from camera to your computer.</p>
+            <button id="captureCameraBtn" class="btn-sub">Take Photo</button>
+            <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden-input">
           </div>
         </div>
 
-        <div id="snapPreviewContainer" class="snap-preview-container hidden">
-          <h4>Latest Snapshot Sent/Received</h4>
-          <img id="snapPreviewImg" class="snap-preview-img" alt="Snapshot preview">
+        <div id="snapPreviewContainer" class="snap-preview hidden">
+          <h4>Latest Snapshot:</h4>
+          <img id="snapPreviewImg" alt="Snapshot preview">
         </div>
-      </div>
+      </section>
 
-      <!-- TAB 5: In-Browser Code Sandbox -->
-      <div id="sandboxTabContent" class="tab-content">
-        <div class="action-header">
-          <div>
-            <label><strong>In-Browser Instant Code Runner</strong></label>
-            <span class="subtext">Test received JavaScript or HTML snippets directly in a safe sandbox</span>
-          </div>
-          <button id="runCodeBtn" class="btn btn-sm btn-primary">▶ Run Code</button>
+      <!-- TAB 5: Code Sandbox -->
+      <section id="sandboxTabContent" class="tab-pane">
+        <div class="pane-header">
+          <label>In-Browser Instant Code Runner</label>
+          <button id="runCodeBtn" class="btn-action btn-sm">▶ Run Code</button>
         </div>
-
-        <textarea id="sandboxCodeArea" class="code-editor" placeholder="// Type or paste JavaScript code here to execute...
-console.log('Hello from CopyPaste Ultra sandbox!');
-"></textarea>
-
-        <div class="console-output-box">
-          <div class="console-header">Console Output:</div>
-          <pre id="consoleOutput" class="console-pre">// Output will appear here...</pre>
+        <textarea id="sandboxCodeArea" class="code-sandbox-editor" placeholder="// Type or paste JavaScript to test...
+console.log('CopyPaste Sandbox Active!');"></textarea>
+        <div class="console-box">
+          <div class="console-title">Console Output:</div>
+          <pre id="consoleOutput" class="console-text">// Output will appear here</pre>
         </div>
-      </div>
+      </section>
 
-      <!-- TAB 6: Vault History (IndexedDB) -->
-      <div id="historyTabContent" class="tab-content">
-        <div class="action-header">
-          <div>
-            <label><strong>Session Vault History</strong></label>
-            <span class="subtext">Secure local IndexedDB cache of clips received today</span>
-          </div>
-          <button id="clearHistoryBtn" class="btn btn-sm btn-ghost">Clear Vault</button>
+      <!-- TAB 6: Vault History -->
+      <section id="historyTabContent" class="tab-pane">
+        <div class="pane-header">
+          <label>Local Session Vault</label>
+          <button id="clearHistoryBtn" class="btn-tiny">Clear Vault</button>
         </div>
-
-        <ul id="historyList" class="history-list">
+        <ul id="historyList" class="items-list">
           <li class="empty-state">Vault history is empty.</li>
         </ul>
-      </div>
-    </section>
+      </section>
+    </main>
 
     <!-- Notification Toast -->
     <div id="toast" class="toast hidden"></div>
-  </div>
 
-  <footer class="footer">
-    <p>100% Free & Open-Source. Zero Server Persistence. Native WebCrypto AES-256 E2EE + SHA-256 Checksums.</p>
-  </footer>
+    <footer class="app-footer">
+      <p>100% Free & Open-Source • Zero Tracking • WebCrypto AES-256 E2EE</p>
+    </footer>
+  </div>
 
   <script src="app.js"></script>
 </body>

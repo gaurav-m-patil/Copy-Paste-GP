@@ -59,6 +59,25 @@ const saveAsTrustedBtn = document.getElementById('saveAsTrustedBtn');
 const emitSoundBtn = document.getElementById('emitSoundBtn');
 const listenSoundBtn = document.getElementById('listenSoundBtn');
 
+// Mode Switchers
+const modePinBtn = document.getElementById('modePinBtn');
+const modeQrBtn = document.getElementById('modeQrBtn');
+const modeSoundBtn = document.getElementById('modeSoundBtn');
+const panelPin = document.getElementById('panelPin');
+const panelQr = document.getElementById('panelQr');
+const panelSound = document.getElementById('panelSound');
+
+function switchPairMode(btn, targetPanel) {
+  [modePinBtn, modeQrBtn, modeSoundBtn].forEach(b => b && b.classList.remove('active'));
+  [panelPin, panelQr, panelSound].forEach(p => p && p.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  if (targetPanel) targetPanel.classList.add('active');
+}
+
+if (modePinBtn) modePinBtn.addEventListener('click', () => switchPairMode(modePinBtn, panelPin));
+if (modeQrBtn) modeQrBtn.addEventListener('click', () => switchPairMode(modeQrBtn, panelQr));
+if (modeSoundBtn) modeSoundBtn.addEventListener('click', () => switchPairMode(modeSoundBtn, panelSound));
+
 // Tabs
 const tabClipboardBtn = document.getElementById('tabClipboardBtn');
 const tabFilesBtn = document.getElementById('tabFilesBtn');
