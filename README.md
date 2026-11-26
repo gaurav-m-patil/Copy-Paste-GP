@@ -1,55 +1,40 @@
-# CopyPaste P2P 📋
+# CopyPaste P2P Enterprise 📋
 
-> Free, browser-to-browser P2P clipboard synchronizer and file sharing web application inspired by `copypast.me`. 
-> Runs 100% on **GitHub Pages** with **$0 hosting and zero server requirements**.
-
----
-
-## ✨ Features
-
-- **No Sign-Up or App Installation**: Runs purely in any modern web browser (Chrome, Safari, Firefox, Edge, iOS & Android).
-- **Instant Device Pairing**:
-  - Scan QR code directly with your phone.
-  - Or enter a simple 6-digit PIN code.
-  - Or copy and share the one-click pairing link.
-- **Real-Time Clipboard Sync**: Type or paste passwords, code blocks, links, or text — it syncs immediately to the other device.
-- **Drag-and-Drop File Transfers**: Send images, PDFs, videos, and documents peer-to-peer with no size caps.
-- **Private & Direct (WebRTC)**: End-to-end encrypted direct data channel between the two devices. No files or text touch any intermediary storage or database.
-- **100% Free**: Uses standard WebRTC and public STUN servers.
+> Zero-knowledge encrypted, multi-device P2P clipboard synchronizer and binary streaming app inspired by `copypast.me`.
+> **100% Free • Hosted on GitHub Pages • Zero Server Logging • WebCrypto AES-256 E2EE**
 
 ---
 
-## 🚀 How to Host for Free on GitHub Pages
+## 🚀 Enterprise Features
 
-1. **Push this repository to GitHub**:
-   ```bash
-   git init
-   git add .
-   git commit -m "Initial commit of CopyPaste P2P"
-   git branch -M main
-   git remote add origin https://github.com/<YOUR-USERNAME>/<YOUR-REPO-NAME>.git
-   git push -u origin main
-   ```
-
-2. **Enable GitHub Pages**:
-   - Go to your repository on GitHub.
-   - Click **Settings** $\rightarrow$ **Pages** (in the left sidebar).
-   - Under **Build and deployment** > **Source**, choose **Deploy from a branch**.
-   - Select `main` branch and `/ (root)` folder.
-   - Click **Save**.
-
-3. **Open the live URL**:
-   Your site will be live within 1–2 minutes at:
-   `https://<YOUR-USERNAME>.github.io/<YOUR-REPO-NAME>/`
+1. **Zero-Knowledge Dual-Layer Encryption (WebCrypto AES-256-GCM)**:
+   - Encryption keys are generated client-side in the browser.
+   - Decryption keys are stored solely in the **URL hash fragment** (`#room=...&key=...`), which is **never transmitted to any web server or signaling server**.
+2. **Multi-Device Mesh Rooms**:
+   - Pair 2, 3, 4, or more devices into a single synchronized room.
+   - Broadcast live clipboard text, code, or files to all connected devices simultaneously.
+3. **Smart Clipboard**:
+   - Automatic detection of **JSON, Code, URLs, and Plain Text**.
+   - Built-in **JSON Prettifier / Beautifier**.
+   - **Ephemeral Burn-After-Copy**: Secure passwords and sensitive tokens vanish from all screens 30 seconds after copying.
+4. **Hardware Snapshots & Screen Snips**:
+   - **Screen Snip**: Capture desktop or browser tab directly to another device with 1 click.
+   - **Camera Snap**: Snap a document or whiteboard photo from your phone $\rightarrow$ arrives on your laptop desktop instantly.
+5. **Direct Binary File Streaming**:
+   - Stream files of any size via 64 KB memory-safe buffers.
+   - Live transfer speed and progress indicators.
+6. **Session Vault (IndexedDB)**:
+   - Local, encrypted in-browser history of recent text and files.
+7. **PWA (Progressive Web App) + Web Share Target**:
+   - Installable on iOS, Android, Windows, and Mac as a native desktop/mobile app.
+   - Supports native OS "Share to" menu.
 
 ---
 
-## 📱 How to Use It Between 2 Devices
+## 🌐 Live Deployment on GitHub Pages
 
-1. Open the website on **Device 1** (e.g., your laptop).
-2. Open the website on **Device 2** (e.g., your phone) by either:
-   - Scanning the on-screen QR code with your phone camera, or
-   - Typing the 6-digit code shown on the other device and tapping **Connect**.
-3. Once paired, you can:
-   - Type or paste into the **Clipboard** tab $\rightarrow$ tap **Copy Received to Clipboard** on your other device.
-   - Drag or select files in the **File Transfer** tab $\rightarrow$ download them directly on the other device.
+The repository is hosted at:
+**https://github.com/gaurav-m-patil/Copy-Paste-GP**
+
+Your site is live at:
+👉 **https://gaurav-m-patil.github.io/Copy-Paste-GP/**

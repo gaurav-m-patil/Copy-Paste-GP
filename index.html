@@ -3,12 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CopyPaste P2P - Instant Device Share</title>
+  <title>CopyPaste P2P Enterprise - Encrypted Multi-Device Share</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220%22><text y=%2226%22 font-size=%2226%22>📋</text></svg>">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="description" content="Zero-knowledge encrypted P2P clipboard, multi-device mesh rooms, and direct large-file streaming.">
   <link rel="stylesheet" href="style.css">
-  <!-- PeerJS for WebRTC P2P direct connections -->
+  
+  <!-- PeerJS for WebRTC DataChannels -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <!-- QRCode generator library -->
+  <!-- QRCode generator -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
@@ -18,34 +22,51 @@
       <div class="logo-area">
         <span class="logo-icon">📋</span>
         <div>
-          <h1>CopyPaste P2P</h1>
-          <p class="subtitle">Direct, free & encrypted device-to-device clipboard & file sharing</p>
+          <div class="title-with-badge">
+            <h1>CopyPaste P2P</h1>
+            <span class="tag-enterprise">ENTERPRISE E2EE</span>
+          </div>
+          <p class="subtitle">Direct, Zero-Knowledge Encrypted Multi-Device Share</p>
         </div>
       </div>
-      <div id="connectionStatusBadge" class="badge status-disconnected">
-        <span class="status-dot"></span>
-        <span id="statusText">Disconnected</span>
+      <div class="header-actions">
+        <div id="e2eeBadge" class="badge badge-e2ee" title="AES-256-GCM End-To-End Encrypted via WebCrypto">
+          <span class="lock-icon">🔒</span>
+          <span>E2EE Active</span>
+        </div>
+        <div id="connectionStatusBadge" class="badge status-disconnected">
+          <span class="status-dot"></span>
+          <span id="statusText">Disconnected</span>
+        </div>
+        <button id="installPwaBtn" class="btn btn-sm btn-ghost hidden" title="Install as Desktop/Mobile App">📥 Install</button>
       </div>
     </header>
 
-    <!-- View 1: Connect / Pair Screen (Shown when not connected) -->
+    <!-- Connect / Pair Screen -->
     <section id="connectSection" class="card">
-      <h2>Connect Your Devices</h2>
-      <p class="description">
-        Open this page on your second device (phone, tablet, or another computer) to pair them instantly.
-      </p>
+      <div class="card-header-flex">
+        <div>
+          <h2>Connect Your Devices</h2>
+          <p class="description">
+            Pair two or more devices into a secure peer mesh. Encrypted directly in your browser.
+          </p>
+        </div>
+        <div class="security-chip">
+          🛡️ Zero Server Storage • Ephemeral AES-256
+        </div>
+      </div>
 
       <div class="pairing-grid">
-        <!-- Option 1: QR Code & Share Link -->
+        <!-- Option 1: QR Code & Direct Share Link -->
         <div class="pair-card">
           <span class="step-num">Method 1</span>
           <h3>Scan QR Code</h3>
-          <p class="small-text">Scan with your phone's camera</p>
+          <p class="small-text">Includes zero-knowledge decryption hash</p>
           <div id="qrcodeWrapper" class="qrcode-wrapper">
             <div id="qrcode"></div>
           </div>
           <div class="link-box">
-            <input type="text" id="shareUrlInput" readonly placeholder="Generating link...">
+            <input type="text" id="shareUrlInput" readonly placeholder="Generating secure link...">
             <button id="copyLinkBtn" class="btn btn-secondary">Copy Link</button>
           </div>
         </div>
@@ -54,66 +75,110 @@
           <span>OR</span>
         </div>
 
-        <!-- Option 2: 6-Digit Pair Code -->
+        <!-- Option 2: 6-Digit Pair Code & Room Joining -->
         <div class="pair-card">
           <span class="step-num">Method 2</span>
           <h3>Pair With Code</h3>
-          <p class="small-text">Your Device Code:</p>
+          <p class="small-text">Your Device Room Code:</p>
           <div class="code-display" id="myCodeDisplay">------</div>
 
           <div class="manual-connect-box">
-            <label for="remoteCodeInput">Enter other device's code:</label>
+            <label for="remoteCodeInput">Enter other device / room code:</label>
             <div class="input-with-button">
               <input type="text" id="remoteCodeInput" placeholder="e.g. 123456" maxlength="6" inputmode="numeric">
               <button id="connectCodeBtn" class="btn btn-primary">Connect</button>
             </div>
+            <p class="hint-text">💡 Tip: Multiple devices can enter the same code to form a <strong>Mesh Room</strong>.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- View 2: Active Transfer Session (Shown when paired) -->
+    <!-- Active Session View -->
     <section id="transferSection" class="card hidden">
+      <!-- Session Bar -->
       <div class="session-banner">
-        <div class="connected-info">
-          <span class="green-indicator">●</span> Connected to <strong id="connectedPeerName">Partner Device</strong>
+        <div class="mesh-info">
+          <span class="green-indicator">●</span> 
+          <span>Connected Devices (<strong id="peerCountDisplay">1</strong>):</span>
+          <div id="peerPillsList" class="peer-pills"></div>
         </div>
-        <button id="disconnectBtn" class="btn btn-sm btn-danger">Disconnect</button>
+        <div class="banner-buttons">
+          <button id="addDeviceBtn" class="btn btn-sm btn-secondary" title="Show QR / Code to add another device">+ Add Device</button>
+          <button id="disconnectBtn" class="btn btn-sm btn-danger">Leave</button>
+        </div>
       </div>
 
-      <!-- Tabs: Clipboard vs Files -->
+      <!-- Add Device Modal Dropdown -->
+      <div id="quickPairModal" class="quick-pair-box hidden">
+        <div class="quick-pair-header">
+          <strong>Invite Another Device to this Session:</strong>
+          <button id="closeQuickPairBtn" class="btn-close">✕</button>
+        </div>
+        <p class="small-text">Scan with 3rd or 4th device to join the mesh:</p>
+        <div id="modalQrcode" class="qrcode-wrapper mini"></div>
+        <div class="link-box">
+          <input type="text" id="modalShareUrlInput" readonly>
+          <button id="copyModalLinkBtn" class="btn btn-sm btn-secondary">Copy</button>
+        </div>
+      </div>
+
+      <!-- Enterprise Navigation Tabs -->
       <div class="tabs">
-        <button id="tabClipboardBtn" class="tab-btn active">📝 Clipboard & Text</button>
-        <button id="tabFilesBtn" class="tab-btn">📁 File Transfer</button>
+        <button id="tabClipboardBtn" class="tab-btn active">📝 Smart Clipboard</button>
+        <button id="tabFilesBtn" class="tab-btn">📁 Direct File Stream</button>
+        <button id="tabSnapBtn" class="tab-btn">📸 Instant Snap / Screen</button>
+        <button id="tabHistoryBtn" class="tab-btn">🕒 Vault History</button>
       </div>
 
-      <!-- Tab Content: Clipboard -->
+      <!-- TAB 1: Smart Clipboard -->
       <div id="clipboardTabContent" class="tab-content active">
         <div class="action-header">
-          <label for="clipboardTextarea"><strong>Send Text / Password / Links</strong></label>
-          <span class="subtext">Syncs automatically to your other device</span>
+          <div>
+            <label for="clipboardTextarea"><strong>Secure Synchronized Clipboard</strong></label>
+            <span class="subtext">Auto-detects code, links, JSON & formatted text</span>
+          </div>
+          <div class="ephemeral-toggle-wrapper">
+            <label class="switch-label">
+              <input type="checkbox" id="burnAfterCopyCheckbox">
+              <span class="slider-text">🔥 Burn After Copying (30s)</span>
+            </label>
+          </div>
         </div>
 
-        <textarea id="clipboardTextarea" placeholder="Type or paste anything here... it will be sent immediately to the other device!"></textarea>
+        <textarea id="clipboardTextarea" placeholder="Type or paste anything... text, code, passwords or links. Broadcasts in real-time."></textarea>
+
+        <!-- Smart Content Detect Preview -->
+        <div id="contentPreviewBox" class="preview-box hidden">
+          <div class="preview-header">
+            <span id="detectedTypeBadge" class="badge badge-info">Plain Text</span>
+            <span id="previewMeta" class="preview-meta"></span>
+          </div>
+          <div id="previewContent" class="preview-content"></div>
+        </div>
 
         <div class="button-row">
-          <button id="pasteClipboardBtn" class="btn btn-secondary">📋 Paste from System Clipboard</button>
+          <button id="pasteClipboardBtn" class="btn btn-secondary">📋 Paste System Clipboard</button>
           <button id="copyReceivedBtn" class="btn btn-primary">📄 Copy Received to Clipboard</button>
+          <button id="formatJsonBtn" class="btn btn-ghost" title="Format/Prettify JSON">✨ Beautify JSON</button>
           <button id="clearTextBtn" class="btn btn-ghost">Clear</button>
         </div>
       </div>
 
-      <!-- Tab Content: Files -->
+      <!-- TAB 2: File Stream -->
       <div id="filesTabContent" class="tab-content">
         <div class="action-header">
-          <label><strong>Transfer Files (Unlimited size, P2P)</strong></label>
-          <span class="subtext">Images, PDFs, videos, APKs, documents</span>
+          <div>
+            <label><strong>Direct Binary Stream</strong></label>
+            <span class="subtext">Large files stream via File System Access & 64KB buffers</span>
+          </div>
         </div>
 
         <!-- Drag & Drop Zone -->
         <div id="dropZone" class="drop-zone">
           <div class="drop-zone-icon">☁️</div>
           <p>Drag & drop files here, or <span class="browse-link">browse</span></p>
+          <span class="drop-hint">Send videos, archives, APKs, PDFs of any size directly P2P</span>
           <input type="file" id="fileInput" class="file-input-hidden" multiple>
         </div>
 
@@ -121,6 +186,7 @@
         <div id="progressContainer" class="progress-container hidden">
           <div class="progress-info">
             <span id="transferFileName">File name</span>
+            <span id="transferSpeed" class="text-muted">Streaming...</span>
             <span id="transferPercent">0%</span>
           </div>
           <div class="progress-bar-bg">
@@ -136,6 +202,52 @@
           </ul>
         </div>
       </div>
+
+      <!-- TAB 3: Instant Snap & Screen Snip -->
+      <div id="snapTabContent" class="tab-content">
+        <div class="action-header">
+          <div>
+            <label><strong>Instant Snapshot & Screen Snip</strong></label>
+            <span class="subtext">Capture directly from your hardware and blast to other screens</span>
+          </div>
+        </div>
+
+        <div class="snap-grid">
+          <div class="snap-card">
+            <div class="snap-icon">🖥️</div>
+            <h4>Screen / Window Snip</h4>
+            <p>Capture your computer desktop, application window, or browser tab and send instantly to your mobile device.</p>
+            <button id="captureScreenBtn" class="btn btn-primary">Capture & Send Screen</button>
+          </div>
+          <div class="snap-card">
+            <div class="snap-icon">📷</div>
+            <h4>Camera Snapshot</h4>
+            <p>Take an instant photo of a document, whiteboard, or physical object from your phone camera.</p>
+            <button id="captureCameraBtn" class="btn btn-secondary">Take Photo & Send</button>
+            <input type="file" id="cameraInput" accept="image/*" capture="environment" class="file-input-hidden">
+          </div>
+        </div>
+
+        <div id="snapPreviewContainer" class="snap-preview-container hidden">
+          <h4>Latest Snapshot Sent/Received</h4>
+          <img id="snapPreviewImg" class="snap-preview-img" alt="Snapshot preview">
+        </div>
+      </div>
+
+      <!-- TAB 4: Vault History (IndexedDB) -->
+      <div id="historyTabContent" class="tab-content">
+        <div class="action-header">
+          <div>
+            <label><strong>Session Vault History</strong></label>
+            <span class="subtext">Secure local IndexedDB cache of clips received today</span>
+          </div>
+          <button id="clearHistoryBtn" class="btn btn-sm btn-ghost">Clear Vault</button>
+        </div>
+
+        <ul id="historyList" class="history-list">
+          <li class="empty-state">Vault history is empty.</li>
+        </ul>
+      </div>
     </section>
 
     <!-- Notification Toast -->
@@ -143,7 +255,7 @@
   </div>
 
   <footer class="footer">
-    <p>100% Free & Open-Source. Direct Peer-to-Peer via WebRTC. Zero data saved to servers.</p>
+    <p>100% Free & Open-Source. Zero Server Persistence. Native WebCrypto AES-256 E2EE.</p>
   </footer>
 
   <script src="app.js"></script>
