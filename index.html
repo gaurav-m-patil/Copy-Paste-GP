@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CopyPaste P2P - Instant Device Share</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220%22><text y=%2226%22 font-size=%2226%22>📋</text></svg>">
+  <link rel="stylesheet" href="style.css">
+  <!-- PeerJS for WebRTC P2P direct connections -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <!-- QRCode generator library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo-area">
+        <span class="logo-icon">📋</span>
+        <div>
+          <h1>CopyPaste P2P</h1>
+          <p class="subtitle">Direct, free & encrypted device-to-device clipboard & file sharing</p>
+        </div>
+      </div>
+      <div id="connectionStatusBadge" class="badge status-disconnected">
+        <span class="status-dot"></span>
+        <span id="statusText">Disconnected</span>
+      </div>
+    </header>
+
+    <!-- View 1: Connect / Pair Screen (Shown when not connected) -->
+    <section id="connectSection" class="card">
+      <h2>Connect Your Devices</h2>
+      <p class="description">
+        Open this page on your second device (phone, tablet, or another computer) to pair them instantly.
+      </p>
+
+      <div class="pairing-grid">
+        <!-- Option 1: QR Code & Share Link -->
+        <div class="pair-card">
+          <span class="step-num">Method 1</span>
+          <h3>Scan QR Code</h3>
+          <p class="small-text">Scan with your phone's camera</p>
+          <div id="qrcodeWrapper" class="qrcode-wrapper">
+            <div id="qrcode"></div>
+          </div>
+          <div class="link-box">
+            <input type="text" id="shareUrlInput" readonly placeholder="Generating link...">
+            <button id="copyLinkBtn" class="btn btn-secondary">Copy Link</button>
+          </div>
+        </div>
+
+        <div class="divider">
+          <span>OR</span>
+        </div>
+
+        <!-- Option 2: 6-Digit Pair Code -->
+        <div class="pair-card">
+          <span class="step-num">Method 2</span>
+          <h3>Pair With Code</h3>
+          <p class="small-text">Your Device Code:</p>
+          <div class="code-display" id="myCodeDisplay">------</div>
+
+          <div class="manual-connect-box">
+            <label for="remoteCodeInput">Enter other device's code:</label>
+            <div class="input-with-button">
+              <input type="text" id="remoteCodeInput" placeholder="e.g. 123456" maxlength="6" inputmode="numeric">
+              <button id="connectCodeBtn" class="btn btn-primary">Connect</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- View 2: Active Transfer Session (Shown when paired) -->
+    <section id="transferSection" class="card hidden">
+      <div class="session-banner">
+        <div class="connected-info">
+          <span class="green-indicator">●</span> Connected to <strong id="connectedPeerName">Partner Device</strong>
+        </div>
+        <button id="disconnectBtn" class="btn btn-sm btn-danger">Disconnect</button>
+      </div>
+
+      <!-- Tabs: Clipboard vs Files -->
+      <div class="tabs">
+        <button id="tabClipboardBtn" class="tab-btn active">📝 Clipboard & Text</button>
+        <button id="tabFilesBtn" class="tab-btn">📁 File Transfer</button>
+      </div>
+
+      <!-- Tab Content: Clipboard -->
+      <div id="clipboardTabContent" class="tab-content active">
+        <div class="action-header">
+          <label for="clipboardTextarea"><strong>Send Text / Password / Links</strong></label>
+          <span class="subtext">Syncs automatically to your other device</span>
+        </div>
+
+        <textarea id="clipboardTextarea" placeholder="Type or paste anything here... it will be sent immediately to the other device!"></textarea>
+
+        <div class="button-row">
+          <button id="pasteClipboardBtn" class="btn btn-secondary">📋 Paste from System Clipboard</button>
+          <button id="copyReceivedBtn" class="btn btn-primary">📄 Copy Received to Clipboard</button>
+          <button id="clearTextBtn" class="btn btn-ghost">Clear</button>
+        </div>
+      </div>
+
+      <!-- Tab Content: Files -->
+      <div id="filesTabContent" class="tab-content">
+        <div class="action-header">
+          <label><strong>Transfer Files (Unlimited size, P2P)</strong></label>
+          <span class="subtext">Images, PDFs, videos, APKs, documents</span>
+        </div>
+
+        <!-- Drag & Drop Zone -->
+        <div id="dropZone" class="drop-zone">
+          <div class="drop-zone-icon">☁️</div>
+          <p>Drag & drop files here, or <span class="browse-link">browse</span></p>
+          <input type="file" id="fileInput" class="file-input-hidden" multiple>
+        </div>
+
+        <!-- Transfer Progress -->
+        <div id="progressContainer" class="progress-container hidden">
+          <div class="progress-info">
+            <span id="transferFileName">File name</span>
+            <span id="transferPercent">0%</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div id="progressBar" class="progress-bar-fill"></div>
+          </div>
+        </div>
+
+        <!-- Transferred Files List -->
+        <div class="transfers-list-container">
+          <h4>Transferred & Received Files</h4>
+          <ul id="filesList" class="files-list">
+            <li class="empty-state">No files transferred yet in this session.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <footer class="footer">
+    <p>100% Free & Open-Source. Direct Peer-to-Peer via WebRTC. Zero data saved to servers.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
