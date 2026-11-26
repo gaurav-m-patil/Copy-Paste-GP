@@ -1,39 +1,40 @@
-# CopyPaste P2P Enterprise 📋
+# CopyPaste Ultra P2P 📋
 
-> Zero-knowledge encrypted, multi-device P2P clipboard synchronizer and binary streaming app inspired by `copypast.me`.
-> **100% Free • Hosted on GitHub Pages • Zero Server Logging • WebCrypto AES-256 E2EE**
-
----
-
-## 🚀 Enterprise Features
-
-1. **Zero-Knowledge Dual-Layer Encryption (WebCrypto AES-256-GCM)**:
-   - Encryption keys are generated client-side in the browser.
-   - Decryption keys are stored solely in the **URL hash fragment** (`#room=...&key=...`), which is **never transmitted to any web server or signaling server**.
-2. **Multi-Device Mesh Rooms**:
-   - Pair 2, 3, 4, or more devices into a single synchronized room.
-   - Broadcast live clipboard text, code, or files to all connected devices simultaneously.
-3. **Smart Clipboard**:
-   - Automatic detection of **JSON, Code, URLs, and Plain Text**.
-   - Built-in **JSON Prettifier / Beautifier**.
-   - **Ephemeral Burn-After-Copy**: Secure passwords and sensitive tokens vanish from all screens 30 seconds after copying.
-4. **Hardware Snapshots & Screen Snips**:
-   - **Screen Snip**: Capture desktop or browser tab directly to another device with 1 click.
-   - **Camera Snap**: Snap a document or whiteboard photo from your phone $\rightarrow$ arrives on your laptop desktop instantly.
-5. **Direct Binary File Streaming**:
-   - Stream files of any size via 64 KB memory-safe buffers.
-   - Live transfer speed and progress indicators.
-6. **Session Vault (IndexedDB)**:
-   - Local, encrypted in-browser history of recent text and files.
-7. **PWA (Progressive Web App) + Web Share Target**:
-   - Installable on iOS, Android, Windows, and Mac as a native desktop/mobile app.
-   - Supports native OS "Share to" menu.
+> **Next-Gen Universal Device Bridge**: The fastest, zero-restriction, zero-knowledge encrypted clipboard, folder streaming, and hardware bridge across all devices.
+> **100% Free • Hosted on GitHub Pages • Zero Server Persistence • No Sign-Up Required**
 
 ---
 
-## 🌐 Live Deployment on GitHub Pages
+## ⚡ Groundbreaking Features (Why It Stands on Top)
 
-The repository is hosted at:
+1. **Acoustic Sound Chirp Pairing**:
+   - Near-silent dual-tone audio pairing using the Web Audio API.
+   - Hold your phone near your laptop to connect hands-free without pointing a camera.
+2. **Persistent Device Trust ("Remember My Devices")**:
+   - Zero-account persistent pairing using client-side public-key authentication.
+   - Label your devices (*"Office PC"*, *"Gaurav's Phone"*). They auto-detect and reconnect on tab open.
+3. **True Folder / Directory Tree Drop**:
+   - Drag and drop entire multi-nested folders or photo albums. Preserves relative directory structure.
+4. **End-to-End SHA-256 Checksum Verification**:
+   - Every binary transfer calculates an end-to-end cryptographic checksum byte-by-byte for error-free transfers.
+5. **Push-to-Talk Voice Notes**:
+   - Integrated low-latency walkie-talkie / voice memo recorder so you don't have to type long messages.
+6. **In-Browser Code Runner Sandbox**:
+   - Live code execution sandbox to test received JavaScript/HTML snippets safely right inside your browser.
+7. **Zero-Knowledge WebCrypto E2EE (AES-256-GCM)**:
+   - Client-side encryption key embedded only in the URL hash (`#room=...&key=...`), never touching any cloud server.
+8. **Multi-Device Mesh Rooms**:
+   - Connect 2, 3, 5, or more devices simultaneously to broadcast clipboard and files.
+9. **Instant Hardware Snapshots**:
+   - Screen Snip (stream your laptop screen or Chrome tab to mobile) and Camera Snapshot.
+10. **PWA & Web Share Target**:
+    - Installable as a native app on iOS, Android, macOS, and Windows. Appears in system "Share" menus.
+
+---
+
+## 🌐 Live GitHub Pages Site
+
+The project is hosted and maintained at:
 **https://github.com/gaurav-m-patil/Copy-Paste-GP**
 
 Your site is live at:
