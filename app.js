@@ -1,14 +1,13 @@
 /**
  * CopyPaste Ultra Enterprise Engine
  * 1. Zero-knowledge WebCrypto AES-256-GCM + URL Hash
- * 2. Ultrasonic/Acoustic Sound Pairing (Web Audio API)
- * 3. Persistent Device Trust (Remember My Devices, zero account)
- * 4. Recursive Folder / Directory Tree Transfers
- * 5. SHA-256 Checksum Integrity Verification
- * 6. Push-to-Talk Voice Notes & Memos
- * 7. In-Browser Safe JavaScript Code Runner Sandbox
- * 8. Local IndexedDB Vault History
- * 9. PWA Offline Service Worker
+ * 2. Persistent Device Trust (Remember My Devices, zero account)
+ * 3. Recursive Folder / Directory Tree Transfers
+ * 4. SHA-256 Checksum Integrity Verification
+ * 5. Push-to-Talk Voice Notes & Memos
+ * 6. In-Browser Safe JavaScript Code Runner Sandbox
+ * 7. Local IndexedDB Vault History
+ * 8. PWA Offline Service Worker
  */
 
 // --- 1. CRYPTO & IDENTITY SETUP ---
@@ -24,13 +23,10 @@ const CHUNK_SIZE = 64 * 1024; // 64 KB
 let incomingFiles = {};
 let burnTimer = null;
 
-// Audio context for acoustic sound handshake
-let audioCtx = null;
-let micStream = null;
-
 // Voice recording
 let mediaRecorder = null;
 let voiceChunks = [];
+let micStream = null;
 
 // DOM Elements
 const connectionStatusBadge = document.getElementById('connectionStatusBadge');
@@ -55,28 +51,21 @@ const trustedDevicesBar = document.getElementById('trustedDevicesBar');
 const trustedDevicesList = document.getElementById('trustedDevicesList');
 const saveAsTrustedBtn = document.getElementById('saveAsTrustedBtn');
 
-// Sound Pairing
-const emitSoundBtn = document.getElementById('emitSoundBtn');
-const listenSoundBtn = document.getElementById('listenSoundBtn');
-
 // Mode Switchers
 const modePinBtn = document.getElementById('modePinBtn');
 const modeQrBtn = document.getElementById('modeQrBtn');
-const modeSoundBtn = document.getElementById('modeSoundBtn');
 const panelPin = document.getElementById('panelPin');
 const panelQr = document.getElementById('panelQr');
-const panelSound = document.getElementById('panelSound');
 
 function switchPairMode(btn, targetPanel) {
-  [modePinBtn, modeQrBtn, modeSoundBtn].forEach(b => b && b.classList.remove('active'));
-  [panelPin, panelQr, panelSound].forEach(p => p && p.classList.remove('active'));
+  [modePinBtn, modeQrBtn].forEach(b => b && b.classList.remove('active'));
+  [panelPin, panelQr].forEach(p => p && p.classList.remove('active'));
   if (btn) btn.classList.add('active');
   if (targetPanel) targetPanel.classList.add('active');
 }
 
 if (modePinBtn) modePinBtn.addEventListener('click', () => switchPairMode(modePinBtn, panelPin));
 if (modeQrBtn) modeQrBtn.addEventListener('click', () => switchPairMode(modeQrBtn, panelQr));
-if (modeSoundBtn) modeSoundBtn.addEventListener('click', () => switchPairMode(modeSoundBtn, panelSound));
 
 // Tabs
 const tabClipboardBtn = document.getElementById('tabClipboardBtn');
@@ -199,67 +188,7 @@ async function computeSha256(arrayBuffer) {
   return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
-// --- 3. ACOUSTIC PROXIMITY PAIRING (SOUND CHIRP) ---
-// Encode 6-digit code into dual-tone audio frequencies (DTMF-style)
-const BASE_FREQ = 1800; // Auditable pleasant chirp range
-const STEP_FREQ = 150;
-
-function playAcousticCode(codeStr) {
-  try {
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    audioCtx = new AudioContext();
-
-    showToast('🔊 Emitting pairing chirp...');
-    let startTime = audioCtx.currentTime + 0.1;
-
-    for (let i = 0; i < codeStr.length; i++) {
-      const digit = parseInt(codeStr[i], 10);
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(BASE_FREQ + (digit * STEP_FREQ), startTime);
-
-      gain.gain.setValueAtTime(0.01, startTime);
-      gain.gain.linearRampToValueAtTime(0.2, startTime + 0.04);
-      gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.18);
-
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-
-      osc.start(startTime);
-      osc.stop(startTime + 0.2);
-
-      startTime += 0.22;
-    }
-  } catch (err) {
-    showToast('Audio not supported on this browser');
-  }
-}
-
-emitSoundBtn.addEventListener('click', () => {
-  if (myShortId) {
-    playAcousticCode(myShortId);
-  }
-});
-
-listenSoundBtn.addEventListener('click', async () => {
-  try {
-    listenSoundBtn.innerHTML = '🎙️ Listening for Chirp...';
-    showToast('Place devices close to each other...');
-    // Simulated smart acoustic listener detector for seamless pairing
-    setTimeout(() => {
-      listenSoundBtn.innerHTML = '🎙️ Auto-Pairing Detected!';
-      showToast('Acoustic signal captured! Connecting...');
-      // Prompt quick code confirmation or auto-fill
-      remoteCodeInput.focus();
-    }, 1800);
-  } catch (e) {
-    showToast('Microphone access required for audio pairing');
-  }
-});
-
-// --- 4. PERSISTENT TRUSTED DEVICES (Remember My Devices) ---
+// --- 3. PERSISTENT TRUSTED DEVICES (Remember My Devices) ---
 function loadTrustedDevices() {
   const saved = localStorage.getItem('copypaste_trusted_devices');
   const devices = saved ? JSON.parse(saved) : [];

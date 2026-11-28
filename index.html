@@ -7,7 +7,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220%22><text y=%2226%22 font-size=%2226%22>📋</text></svg>">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#182234">
-  <meta name="description" content="Ultra-fast zero-knowledge P2P clipboard, folder transfers, acoustic sound pairing, voice memos, and code runner across all devices.">
+  <meta name="description" content="Ultra-fast zero-knowledge P2P clipboard, folder transfers, voice memos, and code runner across all devices.">
   <link rel="stylesheet" href="style.css">
   
   <!-- PeerJS for WebRTC DataChannels -->
@@ -56,7 +56,6 @@
       <div class="pair-mode-selector">
         <button id="modePinBtn" class="mode-btn active" data-target="panelPin">🔢 PIN Code</button>
         <button id="modeQrBtn" class="mode-btn" data-target="panelQr">📷 QR Code</button>
-        <button id="modeSoundBtn" class="mode-btn" data-target="panelSound">🔊 Sound Chirp</button>
       </div>
 
       <!-- PANEL A: PIN Code (Default & Cleanest) -->
@@ -91,19 +90,6 @@
           <div class="share-link-group">
             <input type="text" id="shareUrlInput" readonly placeholder="Generating secure link...">
             <button id="copyLinkBtn" class="btn-sub">Copy Link</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- PANEL C: Sound Chirp -->
-      <div id="panelSound" class="pairing-subpanel">
-        <div class="sound-pairing-box">
-          <div class="sound-hero-icon">🔊</div>
-          <h3>Acoustic Proximity Handshake</h3>
-          <p>Pair hands-free by playing a short sound frequency between devices placed near each other.</p>
-          <div class="sound-button-stack">
-            <button id="emitSoundBtn" class="btn-action">🔊 Play Pairing Chirp</button>
-            <button id="listenSoundBtn" class="btn-sub">🎙️ Listen & Auto-Pair</button>
           </div>
         </div>
       </div>
