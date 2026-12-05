@@ -1,11 +1,11 @@
 {
-  "name": "CopyPaste P2P Enterprise",
+  "name": "CopyPaste Ultra P2P",
   "short_name": "CopyPaste",
-  "description": "Zero-knowledge encrypted P2P clipboard and large file sharing across any device and network",
+  "description": "Zero-knowledge encrypted P2P clipboard, folder streaming, voice memos, and snapshots.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#090d16",
-  "theme_color": "#2563eb",
+  "background_color": "#080c14",
+  "theme_color": "#0f1728",
   "orientation": "any",
   "icons": [
     {

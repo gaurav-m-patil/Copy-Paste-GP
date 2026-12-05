@@ -1,10 +1,20 @@
-const CACHE_NAME = 'copypaste-p2p-v2';
+const CACHE_NAME = 'copypaste-p2p-v4';
 const ASSETS = [
   './',
   './index.html',
+  './sandbox.html',
   './style.css',
-  './app.js',
-  './manifest.json'
+  './manifest.json',
+  './js/main.js',
+  './js/sandboxRunner.js',
+  './js/crypto/e2ee.js',
+  './js/net/binaryProtocol.js',
+  './js/net/mesh.js',
+  './js/net/transferQueue.js',
+  './js/storage/vaultDb.js',
+  './js/ui/domHelpers.js',
+  './js/utils/contentClassifier.js',
+  './js/utils/zipBuilder.js'
 ];
 
 self.addEventListener('install', (e) => {
@@ -22,8 +32,16 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
-  // Network first, falling back to cache
+  if (e.request.method !== 'GET') return;
   e.respondWith(
-    fetch(e.request).catch(() => caches.match(e.request))
+    fetch(e.request)
+      .then((res) => {
+        if (res.ok && e.request.url.startsWith(self.location.origin)) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(e.request))
   );
 });

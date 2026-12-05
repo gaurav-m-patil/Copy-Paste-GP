@@ -2,14 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>CopyPaste Ultra - Instant Device Bridge</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220%22><text y=%2226%22 font-size=%2226%22>📋</text></svg>">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https: wss:; child-src 'self' blob: data:;">
+  <title>CopyPaste Ultra - Zero-Knowledge P2P Bridge</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><text y=%2226%22 font-size=%2226%22>📋</text></svg>">
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#182234">
-  <meta name="description" content="Ultra-fast zero-knowledge P2P clipboard, folder transfers, voice memos, and code runner across all devices.">
+  <meta name="theme-color" content="#0f1728">
+  <meta name="description" content="Zero-knowledge AES-256-GCM + ECDH P2P clipboard, folder streaming, voice memos, snapshots, and isolated code sandbox.">
   <link rel="stylesheet" href="style.css">
-  
+
   <!-- PeerJS for WebRTC DataChannels -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <!-- QRCode generator -->
@@ -20,28 +21,32 @@
     <!-- Header -->
     <header class="app-header">
       <div class="brand">
-        <span class="brand-icon">📋</span>
+        <span class="brand-icon" aria-hidden="true">📋</span>
         <div class="brand-text">
           <div class="brand-title-row">
             <h1>CopyPaste</h1>
             <span class="badge-tag">ULTRA P2P</span>
           </div>
-          <p class="brand-subtitle">Encrypted Device-to-Device Sharing</p>
+          <p class="brand-subtitle">ECDH + AES-256 Zero-Knowledge Bridge</p>
         </div>
       </div>
-      
+
       <div class="header-badges">
+        <div id="diagBadge" class="status-pill diag-pill hidden" title="WebRTC Transport Diagnostics">
+          <span id="diagText">Direct P2P</span>
+        </div>
         <div id="connectionStatusBadge" class="status-pill status-disconnected">
           <span class="status-indicator"></span>
           <span id="statusText">Ready</span>
         </div>
-        <button id="installPwaBtn" class="btn-icon hidden" title="Install App">📥</button>
+        <button id="openSettingsBtn" class="btn-icon" title="Network & Device Settings" aria-label="Settings">⚙️</button>
+        <button id="installPwaBtn" class="btn-icon hidden" title="Install App" aria-label="Install App">📥</button>
       </div>
     </header>
 
-    <!-- Trusted Devices Quick-Bar -->
+    <!-- Saved Devices / Spaces Quick-Bar -->
     <div id="trustedDevicesBar" class="trusted-bar hidden">
-      <span class="trusted-label">⚡ Saved Devices:</span>
+      <span class="trusted-label">⚡ Saved Spaces:</span>
       <div id="trustedDevicesList" class="trusted-chips"></div>
     </div>
 
@@ -49,57 +54,63 @@
     <main id="connectSection" class="view-panel">
       <div class="section-intro">
         <h2>Connect Your Devices</h2>
-        <p>Open this page on your other phone or computer to pair them automatically.</p>
+        <p>Open this page on your phone or another computer to pair with end-to-end encryption.</p>
       </div>
 
       <!-- Pairing Mode Switcher -->
-      <div class="pair-mode-selector">
-        <button id="modePinBtn" class="mode-btn active" data-target="panelPin">🔢 PIN Code</button>
-        <button id="modeQrBtn" class="mode-btn" data-target="panelQr">📷 QR Code</button>
+      <div class="pair-mode-selector" role="tablist">
+        <button id="modePinBtn" class="mode-btn active" role="tab" aria-selected="true">🔢 PIN Code</button>
+        <button id="modeQrBtn" class="mode-btn" role="tab" aria-selected="false">📷 QR & Link</button>
       </div>
 
-      <!-- PANEL A: PIN Code (Default & Cleanest) -->
+      <!-- PANEL A: PIN Code -->
       <div id="panelPin" class="pairing-subpanel active">
         <div class="code-box">
-          <span class="code-label">Your Device Code:</span>
-          <div class="code-number" id="myCodeDisplay">------</div>
-          <p class="code-hint">Enter this 6-digit number on your other device</p>
+          <span class="code-label">Your Device PIN:</span>
+          <div class="code-display-row">
+            <div class="code-number" id="myCodeDisplay">------</div>
+            <button id="copyMyCodeBtn" class="btn-sub" title="Copy PIN">Copy</button>
+          </div>
+          <p class="code-hint">Enter this 6-digit PIN on your other device (ECDH key exchange runs automatically)</p>
         </div>
 
-        <div class="input-divider"><span>OR ENTER OTHER CODE</span></div>
+        <div class="input-divider"><span>OR CONNECT TO PARTNER PIN</span></div>
 
         <div class="connect-action-box">
           <div class="pin-input-group">
-            <input type="text" id="remoteCodeInput" placeholder="Enter 6-digit code" maxlength="6" inputmode="numeric" pattern="[0-9]*">
+            <input type="text" id="remoteCodeInput" placeholder="6-digit PIN" maxlength="24" inputmode="numeric" aria-label="Partner 6-digit PIN">
             <button id="connectCodeBtn" class="btn-action">Connect</button>
           </div>
           <label class="checkbox-remember">
-            <input type="checkbox" id="trustDeviceCheckbox" checked>
-            <span>Remember device for auto-reconnect</span>
+            <input type="checkbox" id="trustDeviceCheckbox">
+            <span>Save PIN to quick-connect bar</span>
           </label>
         </div>
       </div>
 
-      <!-- PANEL B: QR Code -->
+      <!-- PANEL B: QR Code & Invite Link -->
       <div id="panelQr" class="pairing-subpanel">
         <div class="qr-container">
           <div id="qrcodeWrapper" class="qr-frame">
             <div id="qrcode"></div>
           </div>
-          <p class="qr-hint">Scan with your phone's camera</p>
+          <p class="qr-hint">Scan with your phone camera, or use the built-in scanner</p>
+          <div class="qr-actions-row">
+            <button id="scanQrBtn" class="btn-action">📷 Scan Partner QR</button>
+          </div>
           <div class="share-link-group">
-            <input type="text" id="shareUrlInput" readonly placeholder="Generating secure link...">
+            <input type="text" id="shareUrlInput" readonly placeholder="Generating secure link..." aria-label="Shareable encrypted link">
             <button id="copyLinkBtn" class="btn-sub">Copy Link</button>
           </div>
         </div>
       </div>
 
       <div class="security-banner">
-        <span>🛡️ 100% Free & Open-Source • Zero Server Storage • WebCrypto AES-256</span>
+        <span>🛡️ 100% Free • Zero Server Storage • ECDH + AES-256-GCM + SHA-256</span>
       </div>
     </main>
 
-    <!-- MAIN VIEW 2: Active Transfer Session (Shown when paired) -->
+    <!-- MAIN VIEW 2: Active Transfer Session -->
     <main id="transferSection" class="view-panel hidden">
       <!-- Session Bar -->
       <div class="session-topbar">
@@ -108,7 +119,7 @@
           <span>Connected: <strong id="peerCountDisplay">1</strong> Device(s)</span>
         </div>
         <div class="session-actions">
-          <button id="saveAsTrustedBtn" class="btn-tiny" title="Save this device">⭐ Save</button>
+          <button id="saveAsTrustedBtn" class="btn-tiny" title="Save this device/space">⭐ Save</button>
           <button id="addDeviceBtn" class="btn-tiny">+ Add</button>
           <button id="disconnectBtn" class="btn-tiny btn-danger-tiny">Leave</button>
         </div>
@@ -119,39 +130,51 @@
       <!-- Quick Add Modal -->
       <div id="quickPairModal" class="quick-modal hidden">
         <div class="modal-header">
-          <span>Add Another Device:</span>
-          <button id="closeQuickPairBtn" class="btn-close">✕</button>
+          <span>Invite Another Device to Mesh:</span>
+          <button id="closeQuickPairBtn" class="btn-close" aria-label="Close">✕</button>
         </div>
         <div id="modalQrcode" class="modal-qr"></div>
         <div class="share-link-group">
-          <input type="text" id="modalShareUrlInput" readonly>
+          <input type="text" id="modalShareUrlInput" readonly aria-label="Invite link">
           <button id="copyModalLinkBtn" class="btn-sub">Copy</button>
         </div>
       </div>
 
       <!-- Feature Tabs -->
-      <nav class="feature-nav">
-        <button id="tabClipboardBtn" class="nav-tab active">📝 Clipboard</button>
-        <button id="tabFilesBtn" class="nav-tab">📁 Files & Folders</button>
-        <button id="tabVoiceBtn" class="nav-tab">🎙️ Voice Note</button>
-        <button id="tabSnapBtn" class="nav-tab">📸 Snapshot</button>
-        <button id="tabSandboxBtn" class="nav-tab">⚡ Sandbox</button>
-        <button id="tabHistoryBtn" class="nav-tab">🕒 History</button>
+      <nav class="feature-nav" role="tablist">
+        <button id="tabClipboardBtn" class="nav-tab active" role="tab">📝 Clipboard</button>
+        <button id="tabFilesBtn" class="nav-tab" role="tab">📁 Files & Folders</button>
+        <button id="tabVoiceBtn" class="nav-tab" role="tab">🎙️ Voice Note</button>
+        <button id="tabSnapBtn" class="nav-tab" role="tab">📸 Snapshot</button>
+        <button id="tabSandboxBtn" class="nav-tab" role="tab">⚡ Sandbox</button>
+        <button id="tabHistoryBtn" class="nav-tab" role="tab">🕒 Vault</button>
       </nav>
 
       <!-- TAB 1: Smart Clipboard -->
       <section id="clipboardTabContent" class="tab-pane active">
         <div class="pane-header">
-          <label for="clipboardTextarea">Real-time Shared Clipboard</label>
-          <label class="checkbox-burn">
-            <input type="checkbox" id="burnAfterCopyCheckbox">
-            <span>🔥 Burn in 30s</span>
-          </label>
+          <label for="clipboardTextarea">Shared Clipboard (Supports Ctrl+V Images)</label>
+          <div class="burn-controls">
+            <span id="burnCountdownBadge" class="badge-burn hidden">🔥 30s</span>
+            <label class="checkbox-burn">
+              <input type="checkbox" id="burnAfterCopyCheckbox">
+              <span>🔥 Burn in 30s</span>
+            </label>
+          </div>
         </div>
 
-        <textarea id="clipboardTextarea" placeholder="Type or paste text, links, code, or passwords. Everything syncs instantly to your other device..."></textarea>
+        <textarea id="clipboardTextarea" placeholder="Type, paste text, or press Ctrl+V with a screenshot/image. Syncs in real-time..."></textarea>
 
-        <!-- Preview for links/JSON -->
+        <!-- Pasted Image Preview -->
+        <div id="pastedImagePreview" class="pasted-image-card hidden">
+          <img id="pastedImgEl" alt="Pasted clipboard image preview">
+          <div class="pasted-img-actions">
+            <button id="sendPastedImgBtn" class="btn-action btn-sm">📤 Send Pasted Image</button>
+            <button id="discardPastedImgBtn" class="btn-ghost btn-sm">Discard</button>
+          </div>
+        </div>
+
+        <!-- Smart Preview for links/JSON/code -->
         <div id="contentPreviewBox" class="preview-card hidden">
           <div class="preview-top">
             <span id="detectedTypeBadge" class="badge-mini">Text</span>
@@ -161,8 +184,8 @@
         </div>
 
         <div class="action-grid">
-          <button id="pasteClipboardBtn" class="btn-sub">📋 Paste from System</button>
-          <button id="copyReceivedBtn" class="btn-action">📄 Copy to Clipboard</button>
+          <button id="pasteClipboardBtn" class="btn-sub">📋 Paste System</button>
+          <button id="copyReceivedBtn" class="btn-action">📄 Copy Text</button>
           <button id="formatJsonBtn" class="btn-sub">✨ Prettify JSON</button>
           <button id="sendToSandboxBtn" class="btn-sub">⚡ Run Code</button>
           <button id="clearTextBtn" class="btn-ghost">Clear</button>
@@ -172,33 +195,24 @@
       <!-- TAB 2: Files & Folders -->
       <section id="filesTabContent" class="tab-pane">
         <div class="pane-header">
-          <label>Direct P2P File & Folder Streaming</label>
-          <button id="folderPickerBtn" class="btn-tiny">📁 Pick Folder</button>
+          <label>Direct Binary Stream & Folder Drop</label>
+          <div class="file-header-actions">
+            <button id="folderPickerBtn" class="btn-tiny">📁 Pick Folder</button>
+            <button id="downloadZipBtn" class="btn-tiny btn-accent-tiny hidden">📦 Download .zip</button>
+            <button id="clearFilesBtn" class="btn-tiny hidden">Clear</button>
+          </div>
         </div>
 
         <div id="dropZone" class="upload-dropzone">
           <div class="upload-icon">☁️</div>
-          <p class="upload-prompt">Tap to browse or drop files/folders here</p>
-          <span class="upload-subtext">Direct streaming • SHA-256 byte verified • No file size limit</span>
+          <p class="upload-prompt">Tap to browse or drop files/folders anywhere</p>
+          <span class="upload-subtext">Queued binary stream • Backpressure safe • SHA-256 verified</span>
           <input type="file" id="fileInput" class="hidden-input" multiple>
           <input type="file" id="folderInput" class="hidden-input" webkitdirectory directory multiple>
         </div>
 
-        <!-- Progress Bar -->
-        <div id="progressContainer" class="progress-box hidden">
-          <div class="progress-labels">
-            <span id="transferFileName" class="progress-filename">File</span>
-            <span id="transferSpeed" class="progress-speed">0 KB/s</span>
-            <span id="transferPercent" class="progress-percent">0%</span>
-          </div>
-          <div class="progress-track">
-            <div id="progressBar" class="progress-bar"></div>
-          </div>
-          <div id="transferHashStatus" class="progress-hash">Calculating SHA-256...</div>
-        </div>
-
         <div class="transfers-container">
-          <h3>Transferred Files</h3>
+          <h3>Transfer Queue & History</h3>
           <ul id="filesList" class="items-list">
             <li class="empty-state">No files transferred yet.</li>
           </ul>
@@ -245,45 +259,96 @@
         </div>
 
         <div id="snapPreviewContainer" class="snap-preview hidden">
-          <h4>Latest Snapshot:</h4>
+          <div class="snap-preview-header">
+            <h4>Latest Snapshot</h4>
+            <a id="snapDownloadBtn" class="btn-tiny" href="#" download="snapshot.jpg">Download</a>
+          </div>
           <img id="snapPreviewImg" alt="Snapshot preview">
         </div>
       </section>
 
-      <!-- TAB 5: Code Sandbox -->
+      <!-- TAB 5: Isolated Code Sandbox -->
       <section id="sandboxTabContent" class="tab-pane">
         <div class="pane-header">
-          <label>In-Browser Instant Code Runner</label>
+          <label for="sandboxCodeArea">Isolated JavaScript Sandbox (Zero App Access)</label>
           <button id="runCodeBtn" class="btn-action btn-sm">▶ Run Code</button>
         </div>
-        <textarea id="sandboxCodeArea" class="code-sandbox-editor" placeholder="// Type or paste JavaScript to test...
+        <textarea id="sandboxCodeArea" class="code-sandbox-editor" placeholder="// Runs in an isolated sandboxed iframe (no access to keys/storage)
 console.log('CopyPaste Sandbox Active!');"></textarea>
         <div class="console-box">
           <div class="console-title">Console Output:</div>
           <pre id="consoleOutput" class="console-text">// Output will appear here</pre>
         </div>
+        <iframe id="sandboxFrame" sandbox="allow-scripts" src="sandbox.html" class="hidden-iframe" title="Isolated Code Runner"></iframe>
       </section>
 
       <!-- TAB 6: Vault History -->
       <section id="historyTabContent" class="tab-pane">
         <div class="pane-header">
-          <label>Local Session Vault</label>
+          <label for="vaultSearchInput">Local Session Vault</label>
           <button id="clearHistoryBtn" class="btn-tiny">Clear Vault</button>
         </div>
+        <input type="search" id="vaultSearchInput" class="vault-search" placeholder="Search saved clips & filenames...">
         <ul id="historyList" class="items-list">
           <li class="empty-state">Vault history is empty.</li>
         </ul>
       </section>
     </main>
 
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="settingsTitle">⚙️ Device & Network Settings</h3>
+          <button id="closeSettingsBtn" class="btn-close" aria-label="Close">✕</button>
+        </div>
+        <div class="modal-body">
+          <label class="field-label">
+            <span>Device Display Name</span>
+            <input type="text" id="deviceNameInput" placeholder="e.g. Gaurav's Phone">
+          </label>
+          <label class="field-label">
+            <span>Custom TURN Relay URL (Optional — for strict corporate firewalls)</span>
+            <input type="text" id="turnUrlInput" placeholder="turn:relay.example.com:3478">
+          </label>
+          <div class="two-col-inputs">
+            <label class="field-label">
+              <span>TURN Username</span>
+              <input type="text" id="turnUserInput" placeholder="Optional">
+            </label>
+            <label class="field-label">
+              <span>TURN Credential</span>
+              <input type="password" id="turnPassInput" placeholder="Optional">
+            </label>
+          </div>
+          <label class="field-label">
+            <span>Custom PeerJS Signaling Host (Optional)</span>
+            <input type="text" id="peerHostInput" placeholder="Leave blank for default public PeerJS">
+          </label>
+          <button id="saveSettingsBtn" class="btn-action full-width">Save & Apply</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- QR Scanner Modal -->
+    <div id="qrScannerModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>📷 Scan Partner QR Code</h3>
+          <button id="closeScannerBtn" class="btn-close" aria-label="Close">✕</button>
+        </div>
+        <video id="qrVideo" class="qr-video" playsinline muted></video>
+      </div>
+    </div>
+
     <!-- Notification Toast -->
-    <div id="toast" class="toast hidden"></div>
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
     <footer class="app-footer">
-      <p>100% Free & Open-Source • Zero Tracking • WebCrypto AES-256 E2EE</p>
+      <p>100% Free & Open-Source • Zero Server Persistence • ECDH + AES-256-GCM</p>
     </footer>
   </div>
 
-  <script src="app.js"></script>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>

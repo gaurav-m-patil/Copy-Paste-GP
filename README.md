@@ -1,38 +1,43 @@
 # CopyPaste Ultra P2P 📋
 
-> **Next-Gen Universal Device Bridge**: The fastest, zero-restriction, zero-knowledge encrypted clipboard, folder streaming, and hardware bridge across all devices.
-> **100% Free • Hosted on GitHub Pages • Zero Server Persistence • No Sign-Up Required**
+> **Zero-Knowledge Encrypted Universal Device Bridge** — Share text, screenshots, folders, voice notes, and hardware snapshots directly browser-to-browser across any network.
+> **100% Free • Hosted on GitHub Pages • Zero Server Storage • No Sign-Up Required**
 
 ---
 
-## ⚡ Groundbreaking Features (Why It Stands on Top)
+## ✨ Enterprise Architecture & Features
 
-1. **Persistent Device Trust ("Remember My Devices")**:
-   - Zero-account persistent pairing using client-side public-key authentication.
-   - Label your devices (*"Office PC"*, *"Gaurav's Phone"*). They auto-detect and reconnect on tab open.
-2. **True Folder / Directory Tree Drop**:
-   - Drag and drop entire multi-nested folders or photo albums. Preserves relative directory structure.
-3. **End-to-End SHA-256 Checksum Verification**:
-   - Every binary transfer calculates an end-to-end cryptographic checksum byte-by-byte for error-free transfers.
-4. **Push-to-Talk Voice Notes**:
-   - Integrated low-latency walkie-talkie / voice memo recorder so you don't have to type long messages.
-5. **In-Browser Code Runner Sandbox**:
-   - Live code execution sandbox to test received JavaScript/HTML snippets safely right inside your browser.
-6. **Zero-Knowledge WebCrypto E2EE (AES-256-GCM)**:
-   - Client-side encryption key embedded only in the URL hash (`#room=...&key=...`), never touching any cloud server.
-7. **Multi-Device Mesh Rooms**:
-   - Connect 2, 3, 5, or more devices simultaneously to broadcast clipboard and files.
-8. **Instant Hardware Snapshots**:
-   - Screen Snip (stream your laptop screen or Chrome tab to mobile) and Camera Snapshot.
-9. **PWA & Web Share Target**:
-   - Installable as a native app on iOS, Android, macOS, and Windows. Appears in system "Share" menus.
+1. **Dual-Mode Zero-Knowledge E2EE**:
+   - **6-Digit PIN Pairing**: Automatic **ECDH (P-256) + HKDF-SHA-256** key exchange over WebRTC establishes a fresh AES-256-GCM session key.
+   - **QR Code & Invite Link**: Embeds an ephemeral 256-bit AES-GCM key in the URL hash fragment (`#room=...&key=...`), which is never sent to any server.
+2. **Compact Binary Streaming & Transfer Queue**:
+   - Raw `ArrayBuffer` encrypted binary frames (no JSON array bloat) with WebRTC `bufferedAmount` backpressure.
+   - Sequential per-file transfer queue with live speed (`KB/s`), cancel support, and **SHA-256 byte-for-byte integrity verification**.
+3. **True Folder Drop + `.zip` Export**:
+   - Drag and drop nested folders anywhere on the window; download individual files or export all received folders as a single `.zip` preserving directory structure.
+4. **Smart Clipboard + `Ctrl+V` Image Paste**:
+   - Debounced real-time text sync with auto-detection for **JSON**, **Web URLs**, **Code**, and **Markdown**.
+   - Paste screenshots directly with `Ctrl+V` / `Cmd+V` to preview and send.
+   - **Burn After Copy (30s)** with synced live countdown across devices.
+5. **Isolated Code Sandbox**:
+   - Runs JavaScript snippets inside a strict `<iframe sandbox="allow-scripts">` with zero access to the parent app, storage, or crypto keys.
+6. **Push-to-Talk Voice Notes & Hardware Snapshots**:
+   - Cross-browser voice memos (WebM/MP4/OGG) and Screen Snip / Camera Snapshot sharing.
+7. **Local IndexedDB Vault & Diagnostics**:
+   - Searchable, pinnable local history with automatic pruning and private-mode fallback.
+   - Live WebRTC diagnostics (`Direct P2P` vs `Relayed TURN` + RTT) and configurable custom TURN/Signaling settings.
+
+---
+
+## 🧪 Running Unit Tests
+
+```bash
+node --test tests/unit.test.mjs
+```
 
 ---
 
 ## 🌐 Live GitHub Pages Site
 
-The project is hosted and maintained at:
-**https://github.com/gaurav-m-patil/Copy-Paste-GP**
-
-Your site is live at:
-👉 **https://gaurav-m-patil.github.io/Copy-Paste-GP/**
+- Repository: **https://github.com/gaurav-m-patil/Copy-Paste-GP**
+- Live App: **https://gaurav-m-patil.github.io/Copy-Paste-GP/**
